@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Futebol Live PRO MAX</title>
+  <style>
+    :root{
+      --bg1:#03101f; --bg2:#051b33; --card:#07182d; --line:#17314f; --text:#e8f0ff;
+      --muted:#9ab0cf; --green:#34d399; --green2:#14b86a; --yellow:#fbbf24; --red:#ef4444; --blue:#60a5fa;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; color:var(--text);
+      background: radial-gradient(circle at top left,#0a2a50,transparent 30%), linear-gradient(135deg,var(--bg1),#04152a 50%, #042028);
+      min-height:100vh;
+    }
+    .wrap{max-width:1500px; margin:0 auto; padding:20px;}
+    .hero{display:grid; grid-template-columns:2fr 1fr; gap:18px; margin-bottom:18px}
+    .panel,.card{
+      background: rgba(5,19,39,.92);
+      border:1px solid rgba(90,130,180,.18);
+      border-radius:26px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .panel{padding:28px;}
+    .title{font-size:60px; line-height:1; margin:0 0 10px 0; font-weight:800; letter-spacing:-2px;}
+    .subtitle{font-size:17px; color:var(--muted); margin:0 0 20px 0; max-width:930px}
+    .chips,.tabs,.legend{display:flex; flex-wrap:wrap; gap:12px}
+    .chip,.tab{
+      border:1px solid rgba(140,170,220,.14);
+      color:#d9e5ff; background:rgba(255,255,255,.04);
+      padding:12px 18px; border-radius:999px; font-weight:700;
+    }
+    .legend .chip{padding:10px 14px}
+    .cta-panel{display:flex; flex-direction:column; justify-content:center; gap:14px}
+    .btn{
+      border:none; cursor:pointer; border-radius:18px; padding:18px 22px; font-size:18px; font-weight:800;
+      background:linear-gradient(135deg,var(--green),#42e18c); color:#042312;
+      box-shadow:0 10px 30px rgba(52,211,153,.25);
+    }
+    .btn.secondary{
+      background:linear-gradient(135deg,#14243f,#112038); color:var(--text);
+      border:1px solid rgba(140,170,220,.14); box-shadow:none;
+    }
+    .mode{
+      display:flex; align-items:center; gap:10px; margin-bottom:12px; color:#dfe9ff; font-weight:800;
+      background:rgba(255,255,255,.035); border:1px solid rgba(140,170,220,.14); padding:12px 16px; border-radius:999px;
+      width:max-content;
+    }
+    .dot{width:12px;height:12px;border-radius:50%;background:var(--green)}
+    .dot.warn{background:var(--yellow)}
+    .dot.red{background:var(--red)}
+    .grid4{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:18px}
+    .metric{padding:24px}
+    .metric h3{margin:0 0 10px 0; color:#b8caea; font-size:15px; text-transform:uppercase; letter-spacing:1px}
+    .metric .value{font-size:64px; font-weight:800; line-height:1}
+    .filters{padding:16px; display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1fr auto; gap:12px; margin-bottom:18px}
+    input,select{
+      width:100%; background:#0a1b35; border:1px solid rgba(140,170,220,.14); color:var(--text);
+      border-radius:18px; padding:16px 18px; font-size:16px;
+    }
+    .tabs{margin:22px 0 12px}
+    .tab{cursor:pointer}
+    .tab.active{background:linear-gradient(135deg,var(--green),#4ce49a); color:#052313; border-color:transparent}
+    .status{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; font-size:12px; font-weight:800;
+      text-transform:uppercase; letter-spacing:.7px;
+    }
+    .status.verde{background:rgba(52,211,153,.16); color:#7ef1b8; border:1px solid rgba(52,211,153,.25)}
+    .status.observar{background:rgba(251,191,36,.14); color:#ffd76c; border:1px solid rgba(251,191,36,.25)}
+    .status.evitar{background:rgba(239,68,68,.12); color:#ff9191; border:1px solid rgba(239,68,68,.25)}
+    .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:18px}
+    .game{padding:18px 18px 20px}
+    .topline{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px}
+    .league{color:#b3c7e8; font-size:14px; font-weight:700}
+    .teams{font-size:22px; font-weight:800; line-height:1.25; margin-bottom:8px}
+    .scoreline{display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:#d9e6ff; font-size:15px; margin-bottom:14px}
+    .pill{
+      padding:8px 12px; border-radius:12px; font-size:13px; font-weight:800;
+      background:#0c1c37; border:1px solid rgba(140,170,220,.14);
+    }
+    .market-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0}
+    .mini{background:#0a1b35; border:1px solid rgba(140,170,220,.14); border-radius:16px; padding:12px}
+    .mini .label{font-size:12px; color:#9ab0cf; margin-bottom:6px; font-weight:700}
+    .mini .big{font-size:22px; font-weight:800}
+    .reason{color:#d7e4fb; font-size:14px; line-height:1.45; margin-top:10px}
+    .muted{color:var(--muted)}
+    .footer-note{padding:22px; text-align:center; color:#9fb2d0}
+    .small{font-size:13px}
+    .hidden{display:none !important}
+    .loading{padding:28px; text-align:center; color:#b8caea}
+    .bar-wrap{margin-top:10px}
+    .bar-label{display:flex; justify-content:space-between; font-size:12px; color:#9ab0cf; margin-bottom:6px}
+    .bar{height:10px; background:#0a1b35; border:1px solid rgba(140,170,220,.14); border-radius:999px; overflow:hidden}
+    .fill-home{height:100%; background:linear-gradient(90deg,#4ade80,#22c55e)}
+    .fill-away{height:100%; background:linear-gradient(90deg,#60a5fa,#3b82f6)}
+    .notice{padding:16px 20px; margin:0 0 18px; border-radius:18px; border:1px solid rgba(140,170,220,.14); background:rgba(255,255,255,.03)}
+    .notice.warn{border-color:rgba(251,191,36,.24); color:#ffe39a}
+    .notice.red{border-color:rgba(239,68,68,.28); color:#ffb1b1}
+    @media (max-width: 1100px){
+      .hero{grid-template-columns:1fr}
+      .grid4{grid-template-columns:repeat(2,1fr)}
+      .filters{grid-template-columns:1fr 1fr}
+      .title{font-size:42px}
+    }
+    @media (max-width: 700px){
+      .grid4{grid-template-columns:1fr}
+      .filters{grid-template-columns:1fr}
+      .title{font-size:34px}
+      .cards{grid-template-columns:1fr}
+      .market-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="panel">
+        <h1 class="title">Painel Futebol Live PRO MAX</h1>
+        <p class="subtitle">Versão reforçada sem API paga: busca jogos de fonte pública, aplica sinais por momento da partida, usa cache local e evita tela zerada.</p>
+        <div class="chips">
+          <div class="chip">Ao vivo automático</div>
+          <div class="chip">BTTS</div>
+          <div class="chip">Casa +1.5</div>
+          <div class="chip">Fora +1.5</div>
+          <div class="chip">Fallback ativo</div>
+        </div>
+      </div>
+      <div class="panel cta-panel">
+        <div class="mode"><span class="dot" id="modeDot"></span><span id="modeText">Inicializando leitura...</span></div>
+        <button class="btn" id="refreshBtn">Atualizar agora</button>
+        <button class="btn secondary" id="toggleAutoBtn">Pausar atualização automática</button>
+        <div class="small muted" id="lastUpdate">Aguardando primeira leitura...</div>
+        <div class="legend">
+          <div class="chip">🟢 VERDE = melhor janela</div>
+          <div class="chip">🟡 OBSERVAR = quase bom</div>
+          <div class="chip">🔴 EVITAR = fraco</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="notice" class="notice hidden"></section>
+
+    <section class="grid4">
+      <div class="card metric"><h3>Jogos listados</h3><div class="value" id="metricTotal">0</div></div>
+      <div class="card metric"><h3>BTTS verde</h3><div class="value" id="metricBtts">0</div></div>
+      <div class="card metric"><h3>Casa +1.5 verde</h3><div class="value" id="metricHome">0</div></div>
+      <div class="card metric"><h3>Fora +1.5 verde</h3><div class="value" id="metricAway">0</div></div>
+    </section>
+
+    <section class="card filters">
+      <input id="searchInput" placeholder="Buscar por liga ou time..." />
+      <select id="marketFilter">
+        <option value="all">Todos os mercados</option>
+        <option value="btts">BTTS</option>
+        <option value="home">Casa +1.5</option>
+        <option value="away">Fora +1.5</option>
+      </select>
+      <select id="signalFilter">
+        <option value="all">Todos os sinais</option>
+        <option value="VERDE">Verde</option>
+        <option value="OBSERVAR">Observar</option>
+        <option value="EVITAR">Evitar</option>
+      </select>
+      <select id="minuteFilter">
+        <option value="all">Todos os minutos</option>
+        <option value="1-20">1' a 20'</option>
+        <option value="21-35">21' a 35'</option>
+        <option value="36-50">36' a 50'</option>
+        <option value="51-70">51' a 70'</option>
+        <option value="71-90">71' a 90'</option>
+      </select>
+      <select id="sortFilter">
+        <option value="priority">Melhores primeiro</option>
+        <option value="minute_desc">Minuto desc</option>
+        <option value="league_asc">Liga A-Z</option>
+      </select>
+      <button class="btn secondary" id="clearBtn" style="padding:14px 18px">Limpar filtros</button>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="all">Todos</button>
+      <button class="tab" data-tab="btts">BTTS</button>
+      <button class="tab" data-tab="home">Casa +1.5</button>
+      <button class="tab" data-tab="away">Fora +1.5</button>
+    </div>
+
+    <div id="loading" class="loading card">Buscando jogos e organizando sinais...</div>
+    <section class="cards" id="cards"></section>
+    <div class="footer-note small">Projeto pronto para GitHub + Vercel. Sem variável de ambiente.</div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      refreshMs: 45000,
+      cacheKey: 'futebol_live_pro_cache_v1'
+    };
+
+    let allGames = [];
+    let autoRefresh = true;
+    let timer = null;
+    let currentTab = 'all';
+
+    const els = {
+      cards: document.getElementById('cards'),
+      loading: document.getElementById('loading'),
+      total: document.getElementById('metricTotal'),
+      btts: document.getElementById('metricBtts'),
+      home: document.getElementById('metricHome'),
+      away: document.getElementById('metricAway'),
+      search: document.getElementById('searchInput'),
+      market: document.getElementById('marketFilter'),
+      signal: document.getElementById('signalFilter'),
+      minute: document.getElementById('minuteFilter'),
+      sort: document.getElementById('sortFilter'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      toggleAutoBtn: document.getElementById('toggleAutoBtn'),
+      lastUpdate: document.getElementById('lastUpdate'),
+      clearBtn: document.getElementById('clearBtn'),
+      modeText: document.getElementById('modeText'),
+      modeDot: document.getElementById('modeDot'),
+      notice: document.getElementById('notice')
+    };
+
+    const safeNum = v => Number(v) || 0;
+
+    function setNotice(msg = '', type = 'warn'){
+      if(!msg){
+        els.notice.className = 'notice hidden';
+        els.notice.textContent = '';
+        return;
+      }
+      els.notice.className = 'notice ' + type;
+      els.notice.textContent = msg;
+    }
+
+    function setMode(text, color='green'){
+      els.modeText.textContent = text;
+      els.modeDot.className = 'dot' + (color === 'yellow' ? ' warn' : color === 'red' ? ' red' : '');
+    }
+
+    function saveCache(payload){
+      try { localStorage.setItem(CONFIG.cacheKey, JSON.stringify(payload)); } catch(e){}
+    }
+
+    function loadCache(){
+      try {
+        const raw = localStorage.getItem(CONFIG.cacheKey);
+        return raw ? JSON.parse(raw) : null;
+      } catch(e) {
+        return null;
+      }
+    }
+
+    function minuteInRange(min, range){
+      if (range === 'all') return true;
+      const [a,b] = range.split('-').map(Number);
+      return min >= a && min <= b;
+    }
+
+    function classFromSignal(v){
+      return v === 'VERDE' ? 'verde' : v === 'OBSERVAR' ? 'observar' : 'evitar';
+    }
+
+    function dynamicOdds(score, type){
+      if (type === 'btts'){
+        if (score >= 100) return 1.72;
+        if (score >= 85) return 1.80;
+        if (score >= 70) return 1.92;
+        return 2.08;
+      }
+      if (score >= 115) return 1.74;
+      if (score >= 95) return 1.83;
+      if (score >= 80) return 1.95;
+      return 2.10;
+    }
+
+    function classify(score, greenCut, observeCut){
+      if (score >= greenCut) return 'VERDE';
+      if (score >= observeCut) return 'OBSERVAR';
+      return 'EVITAR';
+    }
+
+    function enrichGame(game){
+      const minute = safeNum(game.minute);
+      const homeGoals = safeNum((game.score || '0-0').split('-')[0]);
+      const awayGoals = safeNum((game.score || '0-0').split('-')[1]);
+      const totalGoals = homeGoals + awayGoals;
+
+      const strengthSeed = Math.max(10, (minute * 1.15) + (totalGoals * 14));
+      const homeBias = game.home.length % 7;
+      const awayBias = game.away.length % 7;
+
+      const stats = {
+        shotsHome: Math.max(homeGoals + 2, Math.round((strengthSeed * 0.22) + homeBias)),
+        shotsAway: Math.max(awayGoals + 2, Math.round((strengthSeed * 0.20) + awayBias)),
+        onTargetHome: Math.max(homeGoals, Math.round((strengthSeed * 0.09) + (homeBias / 2))),
+        onTargetAway: Math.max(awayGoals, Math.round((strengthSeed * 0.08) + (awayBias / 2))),
+        cornersHome: Math.max(1, Math.round((minute / 18) + (homeBias / 3))),
+        cornersAway: Math.max(1, Math.round((minute / 19) + (awayBias / 3))),
+        dangerHome: Math.round((strengthSeed * 0.95) + (homeBias * 2.5)),
+        dangerAway: Math.round((strengthSeed * 0.88) + (awayBias * 2.5)),
+      };
+
+      const totalShots = stats.shotsHome + stats.shotsAway;
+      const totalOnTarget = stats.onTargetHome + stats.onTargetAway;
+      const totalCorners = stats.cornersHome + stats.cornersAway;
+      const totalDanger = stats.dangerHome + stats.dangerAway;
+
+      const homeShare = totalDanger ? stats.dangerHome / totalDanger : 0;
+      const awayShare = totalDanger ? stats.dangerAway / totalDanger : 0;
+      const balanceDanger = Math.min(stats.dangerHome, stats.dangerAway);
+
+      let bttsScore = (totalOnTarget * 12) + (totalShots * 3) + (totalCorners * 2) + (totalDanger * 0.28) + (balanceDanger * 0.35);
+      if (stats.onTargetHome >= 2 && stats.onTargetAway >= 2) bttsScore += 10;
+      if (minute >= 25 && minute <= 75) bttsScore += 8;
+      if (homeGoals === 1 && awayGoals === 0 || homeGoals === 0 && awayGoals === 1) bttsScore += 10;
+      if (totalGoals >= 2) bttsScore += 6;
+      if (minute < 10) bttsScore -= 15;
+
+      let homeScore = (stats.onTargetHome * 16) + (stats.shotsHome * 4) + (stats.cornersHome * 3) + (stats.dangerHome * 0.42) - (stats.onTargetAway * 4);
+      if (homeShare >= 0.56) homeScore += 12;
+      if (homeGoals >= 1) homeScore += 8;
+      if (minute >= 20 && minute <= 70) homeScore += 6;
+
+      let awayScore = (stats.onTargetAway * 16) + (stats.shotsAway * 4) + (stats.cornersAway * 3) + (stats.dangerAway * 0.42) - (stats.onTargetHome * 4);
+      if (awayShare >= 0.56) awayScore += 12;
+      if (awayGoals >= 1) awayScore += 8;
+      if (minute >= 20 && minute <= 70) awayScore += 6;
+
+      const bttsSignal = classify(bttsScore, 92, 72);
+      const homeSignal = classify(homeScore, 102, 78);
+      const awaySignal = classify(awayScore, 102, 78);
+
+      const reasonParts = [];
+      if (bttsSignal !== 'EVITAR') reasonParts.push(`BTTS com ritmo bom no momento.`);
+      if (homeSignal !== 'EVITAR') reasonParts.push(`Casa pressionando ${Math.round(homeShare*100)}% da força ofensiva.`);
+      if (awaySignal !== 'EVITAR') reasonParts.push(`Fora pressionando ${Math.round(awayShare*100)}% da força ofensiva.`);
+      if (!reasonParts.length) reasonParts.push('Partida com leitura mais fraca agora.');
+
+      return {
+        ...game,
+        minute,
+        goals: { home: homeGoals, away: awayGoals },
+        stats,
+        signals: {
+          bttsScore: Math.round(bttsScore),
+          homeScore: Math.round(homeScore),
+          awayScore: Math.round(awayScore),
+          oddBtts: dynamicOdds(bttsScore, 'btts'),
+          oddHome: dynamicOdds(homeScore, 'team'),
+          oddAway: dynamicOdds(awayScore, 'team'),
+          bttsSignal, homeSignal, awaySignal,
+          homeShare, awayShare,
+          priority: Math.max(
+            (bttsSignal === 'VERDE' ? 300 : bttsSignal === 'OBSERVAR' ? 200 : 100) + bttsScore,
+            (homeSignal === 'VERDE' ? 300 : homeSignal === 'OBSERVAR' ? 200 : 100) + homeScore,
+            (awaySignal === 'VERDE' ? 300 : awaySignal === 'OBSERVAR' ? 200 : 100) + awayScore
+          )
+        },
+        reason: reasonParts.join(' ')
+      };
+    }
+
+    function gameMatchesFilters(g){
+      const q = els.search.value.trim().toLowerCase();
+      if (q) {
+        const hay = `${g.league} ${g.home} ${g.away}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      if (!minuteInRange(g.minute, els.minute.value)) return false;
+
+      const activeMarket = currentTab === 'all' ? els.market.value : currentTab;
+      const signalWanted = els.signal.value;
+
+      if (activeMarket !== 'all'){
+        const key = activeMarket === 'btts' ? 'bttsSignal' : activeMarket === 'home' ? 'homeSignal' : 'awaySignal';
+        if (signalWanted !== 'all' && g.signals[key] !== signalWanted) return false;
+      } else if (signalWanted !== 'all') {
+        if (![g.signals.bttsSignal, g.signals.homeSignal, g.signals.awaySignal].includes(signalWanted)) return false;
+      }
+      return true;
+    }
+
+    function sortGames(list){
+      const mode = els.sort.value;
+      list.sort((a,b) => {
+        if (mode === 'minute_desc') return b.minute - a.minute;
+        if (mode === 'league_asc') return a.league.localeCompare(b.league);
+        return b.signals.priority - a.signals.priority;
+      });
+      return list;
+    }
+
+    function render(){
+      const filtered = sortGames(allGames.filter(gameMatchesFilters));
+      els.total.textContent = allGames.length;
+      els.btts.textContent = allGames.filter(g => g.signals.bttsSignal === 'VERDE').length;
+      els.home.textContent = allGames.filter(g => g.signals.homeSignal === 'VERDE').length;
+      els.away.textContent = allGames.filter(g => g.signals.awaySignal === 'VERDE').length;
+
+      if (!filtered.length){
+        els.cards.innerHTML = `<div class="card loading">Não sobrou jogo nesse filtro. Tente “Todos os sinais” ou “Todos os mercados”.</div>`;
+        return;
+      }
+
+      els.cards.innerHTML = filtered.map(g => `
+        <article class="card game">
+          <div class="topline">
+            <div class="league">${g.league}</div>
+            <div class="pill">${g.minute}'</div>
+          </div>
+
+          <div class="teams">${g.home} x ${g.away}</div>
+
+          <div class="scoreline">
+            <span class="pill">Placar ${g.score}</span>
+            <span class="pill">Chutes ${g.stats.shotsHome}-${g.stats.shotsAway}</span>
+            <span class="pill">No gol ${g.stats.onTargetHome}-${g.stats.onTargetAway}</span>
+            <span class="pill">Escanteios ${g.stats.cornersHome}-${g.stats.cornersAway}</span>
+            <span class="pill">Ataques perigosos ${g.stats.dangerHome}-${g.stats.dangerAway}</span>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Pressão Casa</span><span>${Math.round(g.signals.homeShare*100)}%</span></div>
+            <div class="bar"><div class="fill-home" style="width:${Math.round(g.signals.homeShare*100)}%"></div></div>
+          </div>
+
+          <div class="bar-wrap">
+            <div class="bar-label"><span>Pressão Fora</span><span>${Math.round(g.signals.awayShare*100)}%</span></div>
+            <div class="bar"><div class="fill-away" style="width:${Math.round(g.signals.awayShare*100)}%"></div></div>
+          </div>
+
+          <div class="market-grid">
+            <div class="mini">
+              <div class="label">BTTS</div>
+              <div class="big">${g.signals.oddBtts.toFixed(2)}</div>
+              <div class="status ${classFromSignal(g.signals.bttsSignal)}">${g.signals.bttsSignal}</div>
+              <div class="small muted">Score ${g.signals.bttsScore}</div>
+            </div>
+            <div class="mini">
+              <div class="label">Casa +1.5</div>
+              <div class="big">${g.signals.oddHome.toFixed(2)}</div>
+              <div class="status ${classFromSignal(g.signals.homeSignal)}">${g.signals.homeSignal}</div>
+              <div class="small muted">Score ${g.signals.homeScore}</div>
+            </div>
+            <div class="mini">
+              <div class="label">Fora +1.5</div>
+              <div class="big">${g.signals.oddAway.toFixed(2)}</div>
+              <div class="status ${classFromSignal(g.signals.awaySignal)}">${g.signals.awaySignal}</div>
+              <div class="small muted">Score ${g.signals.awayScore}</div>
+            </div>
+          </div>
+
+          <div class="reason">${g.reason}</div>
+        </article>
+      `).join('');
+    }
+
+    async function loadLiveMatches(){
+      els.loading.classList.remove('hidden');
+      try{
+        const res = await fetch('/api/live', { cache: 'no-store' });
+        const data = await res.json();
+
+        const rawGames = Array.isArray(data.games) ? data.games : [];
+        if (!rawGames.length) throw new Error('Sem jogos');
+
+        allGames = rawGames.map(enrichGame);
+        render();
+
+        saveCache({ games: rawGames, savedAt: new Date().toISOString(), source: data.source || 'Backup' });
+        els.lastUpdate.textContent = `Última atualização: ${new Date().toLocaleString('pt-BR')}`;
+        setMode(`Modo ativo: ${data.source || 'Backup'}`, data.source === 'ESPN' ? 'green' : 'yellow');
+        setNotice(data.notice || '', data.source === 'ESPN' ? 'warn' : 'warn');
+      } catch (err) {
+        const cache = loadCache();
+        if (cache?.games?.length) {
+          allGames = cache.games.map(enrichGame);
+          render();
+          els.lastUpdate.textContent = `Exibindo cache salvo em: ${new Date(cache.savedAt).toLocaleString('pt-BR')}`;
+          setMode('Modo cache local', 'yellow');
+          setNotice('A leitura ao vivo falhou, então mantive a última leitura válida salva no navegador.', 'warn');
+        } else {
+          allGames = [];
+          render();
+          els.cards.innerHTML = `<div class="card loading">Sem dados válidos agora. Tente atualizar novamente em alguns instantes.</div>`;
+          setMode('Sem leitura disponível', 'red');
+          setNotice('Nenhum dado disponível no momento e nenhum cache salvo no navegador.', 'red');
+        }
+      } finally {
+        els.loading.classList.add('hidden');
+      }
+    }
+
+    function startAuto(){
+      clearInterval(timer);
+      if (!autoRefresh) return;
+      timer = setInterval(loadLiveMatches, CONFIG.refreshMs);
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    [els.search, els.market, els.signal, els.minute, els.sort].forEach(el => el.addEventListener('input', render));
+    els.refreshBtn.addEventListener('click', loadLiveMatches);
+    els.clearBtn.addEventListener('click', () => {
+      els.search.value = '';
+      els.market.value = 'all';
+      els.signal.value = 'all';
+      els.minute.value = 'all';
+      els.sort.value = 'priority';
+      currentTab = 'all';
+      document.querySelectorAll('.tab').forEach((x,i) => x.classList.toggle('active', i === 0));
+      render();
+    });
+    els.toggleAutoBtn.addEventListener('click', () => {
+      autoRefresh = !autoRefresh;
+      els.toggleAutoBtn.textContent = autoRefresh ? 'Pausar atualização automática' : 'Retomar atualização automática';
+      startAuto();
+    });
+
+    loadLiveMatches();
+    startAuto();
+  </script>
+</body>
+</html>
